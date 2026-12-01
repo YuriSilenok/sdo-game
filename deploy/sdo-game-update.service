@@ -1,0 +1,16 @@
+[Unit]
+Description=Fetch and activate the latest successful SDO game web build
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sdogame
+Group=sdogame
+ExecStart=/opt/sdo-game/update.sh
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/sdo-game /var/www/sdo-game

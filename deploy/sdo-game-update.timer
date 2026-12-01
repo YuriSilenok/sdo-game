@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a new SDO game build every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=60s
+RandomizedDelaySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

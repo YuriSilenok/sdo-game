@@ -1,0 +1,7 @@
+.import/
+export.cfg
+*.log
+qa-result.txt
+preview*.png
+preview*.png.import
+tests/qa-save.json

@@ -1,0 +1,65 @@
+name: Build and publish web game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Godot 3.6.3 tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools "$HOME/.local/share/godot/templates/3.6.3.stable"
+          cd .tools
+          base=https://github.com/godotengine/godot-builds/releases/download/3.6.3-stable
+          curl --fail --location --retry 3 -O "$base/Godot_v3.6.3-stable_linux_server.64.zip"
+          curl --fail --location --retry 3 -O "$base/Godot_v3.6.3-stable_export_templates.tpz"
+          curl --fail --location --retry 3 -O "$base/SHA512-SUMS.txt"
+          grep -E ' Godot_v3\.6\.3-stable_(linux_server\.64\.zip|export_templates\.tpz)$' SHA512-SUMS.txt > selected-checksums.txt
+          test "$(wc -l < selected-checksums.txt)" -eq 2
+          sha512sum -c selected-checksums.txt
+          unzip -q Godot_v3.6.3-stable_linux_server.64.zip
+          chmod +x Godot_v3.6.3-stable_linux_server.64
+          unzip -j -q Godot_v3.6.3-stable_export_templates.tpz templates/html5_release.zip -d "$HOME/.local/share/godot/templates/3.6.3.stable"
+      - name: Import and export GLES2 web game
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/web
+          .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --editor --quit
+          .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --export Web "$GITHUB_WORKSPACE/build/web/index.html"
+          test -s build/web/index.html
+          test -s build/web/index.wasm
+          test -s build/web/index.pck
+          python3 - <<'PY'
+          import json, os, pathlib
+          target = pathlib.Path('build/web/version.json')
+          target.write_text(json.dumps({'commit': os.environ['GITHUB_SHA'], 'run': os.environ['GITHUB_RUN_ID']}))
+          PY
+      - name: Publish completed build atomically to web-build branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build/web
+          git init -b web-build
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add .
+          git commit -m "Web build ${GITHUB_SHA}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin HEAD:web-build

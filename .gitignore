@@ -1,0 +1,7 @@
+/build/
+/.tools/
+*.log
+*.tar.gz
+.secrets/
+.env
+__pycache__/
