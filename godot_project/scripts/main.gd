@@ -5,6 +5,7 @@ const WORLD = Vector2(1920, 1280)
 const SAVE_PATH = "user://trail_save.json"
 const GUILD = Vector2(480, 410)
 const FORGE = Vector2(430, 850)
+const CAMPFIRE = Vector2(720, 720)
 const DUNGEON = Vector2(1510, 380)
 const NEXT_GUILD = Vector2(1520, 1020)
 const SPEED = 185.0
@@ -195,18 +196,22 @@ func _attack():
 	_refresh_ui()
 
 func _nearest():
-	var targets = [["guild", GUILD], ["forge", FORGE], ["dungeon", DUNGEON], ["next", NEXT_GUILD]]
+	var targets = [["guild", GUILD], ["forge", FORGE], ["campfire", CAMPFIRE], ["dungeon", DUNGEON], ["next", NEXT_GUILD]]
 	for target in targets:
 		if player.distance_to(target[1]) < 100:
 			return target[0]
 	return ""
 
 func _update_hint():
-	var labels = {"guild": "E  ·  Доска гильдии Искателей", "forge": "E  ·  Мастерская кузнеца", "dungeon": "E  ·  Войти в Зал первых знаний", "next": "E  ·  Гильдия Хранителей"}
+	var labels = {"guild": "E  ·  Доска гильдии Искателей", "forge": "E  ·  Мастерская кузнеца", "campfire": "E  ·  Отдохнуть у костра и восстановить здоровье", "dungeon": "E  ·  Войти в Зал первых знаний", "next": "E  ·  Гильдия Хранителей"}
 	hint_label.text = labels.get(_nearest(), "WASD / стрелки — идти    ·    ПРОБЕЛ — удар")
 
 func _interact():
 	match _nearest():
+		"campfire":
+			hp = 100
+			_refresh_ui()
+			show_toast("Ты отдохнул у костра. Здоровье полностью восстановлено.")
 		"guild":
 			_open_panel("ГИЛЬДИЯ ИСКАТЕЛЕЙ", "Первый шаг", "Здесь начинается твой путь в программировании.\n\nПройди Зал первых знаний на северо-востоке: три вопроса об операциях, типах данных и условиях.\n\nНаграда: 40 монет, 30 опыта и рекомендация в гильдию Хранителей.")
 			if quest == 0:
@@ -217,9 +222,7 @@ func _interact():
 				panel_text.text = "Ты справился с первым испытанием!\n\nХранители ждут тебя на юго-востоке долины. Покажи им нашу рекомендацию."
 				_add_choice("Отправиться к Хранителям", "_close_panel")
 		"forge":
-			_open_panel("МАСТЕРСКАЯ", "Сталь и знания", "Улучшенное оружие наносит больше урона лесным слизням.\n\nУровень оружия: %d / 3\nМонеты: %d\nСтоимость улучшения: 25 монет\n\nУ костра здоровье полностью восстанавливается." % [weapon, coins])
-			hp = 100
-			_refresh_ui()
+			_open_panel("МАСТЕРСКАЯ", "Сталь и знания", "Улучшенное оружие наносит больше урона лесным слизням.\n\nУровень оружия: %d / 3\nМонеты: %d\nСтоимость улучшения: 25 монет\n\nДля лечения подойди к костру и нажми E." % [weapon, coins])
 			if weapon < 3:
 				_add_choice("Улучшить оружие · 25 монет", "_upgrade", [], coins < 25)
 			_add_choice("Вернуться в долину", "_close_panel")

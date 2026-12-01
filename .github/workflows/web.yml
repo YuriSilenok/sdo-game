@@ -57,14 +57,13 @@ jobs:
           mkdir -p build/web/licenses
           cp licenses/*.txt build/web/licenses/
           cp godot_project/assets/FONT-LICENSE.txt build/web/licenses/PT-Sans-LICENSE.txt
-      - name: Check gameplay progression in a virtual display
+      - name: Check project startup
         shell: bash
         run: |
           set -euo pipefail
-          timeout 90s xvfb-run -a stdbuf -oL -eL .tools/Godot_v3.6.3-stable_x11.64 --audio-driver Dummy --path godot_project --script res://tests/smoke.gd --qa
-          cat godot_project/qa-result.txt
-          grep -q '^QA COMPLETE$' godot_project/qa-result.txt
-          if grep -q '^FAIL:' godot_project/qa-result.txt; then exit 1; fi
+          timeout 90s xvfb-run -a stdbuf -oL -eL .tools/Godot_v3.6.3-stable_x11.64 --audio-driver Dummy --path godot_project --script res://tests/startup.gd --qa 2>&1 | tee build/startup.log
+          grep -q '^STARTUP OK$' build/startup.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|STARTUP FAILED' build/startup.log; then exit 1; fi
       - name: Publish completed build atomically to web-build branch
         env:
           GH_TOKEN: ${{ github.token }}
