@@ -25,26 +25,26 @@ jobs:
           mkdir -p .tools "$HOME/.local/share/godot/templates/3.6.3.stable"
           cd .tools
           base=https://github.com/godotengine/godot-builds/releases/download/3.6.3-stable
-          curl --fail --location --retry 3 -O "$base/Godot_v3.6.3-stable_linux_server.64.zip"
+          curl --fail --location --retry 3 -O "$base/Godot_v3.6.3-stable_linux_headless.64.zip"
           curl --fail --location --retry 3 -O "$base/Godot_v3.6.3-stable_export_templates.tpz"
           curl --fail --location --retry 3 -O "$base/SHA512-SUMS.txt"
-          grep -E ' Godot_v3\.6\.3-stable_(linux_server\.64\.zip|export_templates\.tpz)$' SHA512-SUMS.txt > selected-checksums.txt
+          grep -E ' Godot_v3\.6\.3-stable_(linux_headless\.64\.zip|export_templates\.tpz)$' SHA512-SUMS.txt > selected-checksums.txt
           test "$(wc -l < selected-checksums.txt)" -eq 2
           sha512sum -c selected-checksums.txt
-          unzip -q Godot_v3.6.3-stable_linux_server.64.zip
-          chmod +x Godot_v3.6.3-stable_linux_server.64
+          unzip -q Godot_v3.6.3-stable_linux_headless.64.zip
+          chmod +x Godot_v3.6.3-stable_linux_headless.64
           unzip -j -q Godot_v3.6.3-stable_export_templates.tpz 'templates/*release.zip' -d "$HOME/.local/share/godot/templates/3.6.3.stable"
       - name: Import game resources
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/web
-          timeout 180s .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --editor --quit --verbose
+          timeout 180s .tools/Godot_v3.6.3-stable_linux_headless.64 --path godot_project --editor --quit --verbose
       - name: Export GLES2 web game
         shell: bash
         run: |
           set -euo pipefail
-          timeout 180s .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --export Web "$GITHUB_WORKSPACE/build/web/index.html" --verbose
+          timeout 180s .tools/Godot_v3.6.3-stable_linux_headless.64 --path godot_project --export Web "$GITHUB_WORKSPACE/build/web/index.html" --verbose
           test -s build/web/index.html
           test -s build/web/index.wasm
           test -s build/web/index.pck
