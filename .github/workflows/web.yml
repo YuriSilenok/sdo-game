@@ -34,13 +34,17 @@ jobs:
           unzip -q Godot_v3.6.3-stable_linux_server.64.zip
           chmod +x Godot_v3.6.3-stable_linux_server.64
           unzip -j -q Godot_v3.6.3-stable_export_templates.tpz 'templates/*release.zip' -d "$HOME/.local/share/godot/templates/3.6.3.stable"
-      - name: Import and export GLES2 web game
+      - name: Import game resources
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/web
-          .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --editor --quit
-          .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --export Web "$GITHUB_WORKSPACE/build/web/index.html"
+          timeout 180s .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --editor --quit --verbose
+      - name: Export GLES2 web game
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180s .tools/Godot_v3.6.3-stable_linux_server.64 --path godot_project --export Web "$GITHUB_WORKSPACE/build/web/index.html" --verbose
           test -s build/web/index.html
           test -s build/web/index.wasm
           test -s build/web/index.pck
@@ -49,6 +53,9 @@ jobs:
           target = pathlib.Path('build/web/version.json')
           target.write_text(json.dumps({'commit': os.environ['GITHUB_SHA'], 'run': os.environ['GITHUB_RUN_ID']}))
           PY
+          mkdir -p build/web/licenses
+          cp licenses/*.txt build/web/licenses/
+          cp godot_project/assets/FONT-LICENSE.txt build/web/licenses/PT-Sans-LICENSE.txt
       - name: Publish completed build atomically to web-build branch
         env:
           GH_TOKEN: ${{ github.token }}
