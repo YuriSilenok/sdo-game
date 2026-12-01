@@ -25,8 +25,8 @@ func check(condition, message):
 	return true
 
 func run():
-	mark("Loading main script")
-	game = load("res://scripts/main.gd").new()
+	mark("Loading main scene")
+	game = load("res://Main.tscn").instance()
 	mark("Adding scene")
 	get_root().add_child(game)
 	mark("Scene ready")
