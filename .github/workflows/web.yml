@@ -33,7 +33,7 @@ jobs:
           sha512sum -c selected-checksums.txt
           unzip -q Godot_v3.6.3-stable_linux_server.64.zip
           chmod +x Godot_v3.6.3-stable_linux_server.64
-          unzip -j -q Godot_v3.6.3-stable_export_templates.tpz templates/html5_release.zip -d "$HOME/.local/share/godot/templates/3.6.3.stable"
+          unzip -j -q Godot_v3.6.3-stable_export_templates.tpz 'templates/*release.zip' -d "$HOME/.local/share/godot/templates/3.6.3.stable"
       - name: Import and export GLES2 web game
         shell: bash
         run: |
