@@ -46,6 +46,14 @@ jobs:
           set -euo pipefail
           mkdir -p build/web
           timeout 120s xvfb-run -a stdbuf -oL -eL .tools/Godot_v3.6.3-stable_x11.64 --path godot_project --editor --quit --verbose
+      - name: Check gameplay progression in a virtual display
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 90s xvfb-run -a stdbuf -oL -eL .tools/Godot_v3.6.3-stable_x11.64 --path godot_project --script res://tests/smoke.gd --qa
+          cat godot_project/qa-result.txt
+          grep -q '^QA COMPLETE$' godot_project/qa-result.txt
+          if grep -q '^FAIL:' godot_project/qa-result.txt; then exit 1; fi
       - name: Export GLES2 web game
         shell: bash
         run: |
